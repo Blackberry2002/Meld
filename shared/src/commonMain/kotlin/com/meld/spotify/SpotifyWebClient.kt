@@ -20,6 +20,7 @@ import io.ktor.http.parseServerSetCookieHeader
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -113,13 +114,23 @@ internal class SpotifyWebClient(
                 header(HttpHeaders.Referrer, "https://$OPEN_HOST/")
             }
         val status = response.status.value
-        if (status >= 400) {
+        val body = response.body ?: throw SpotifyAuthException("token response too large")
+        if (status !in 200..299) {
             val message = "/api/token failed: HTTP $status"
             if (status == 401 || status == 403) throw SpotifySessionExpiredException(message, httpFailureLogged = true)
+            // Spotify answers a signed-out session with a redirect to its own sign-in page instead of an error.
+            if (status in 300..399 || body.trimStart().startsWith("Redirecting")) {
+                throw SpotifySessionExpiredException("$message, the session has to be signed in again")
+            }
             throw SpotifyTokenStatusException(status, message)
         }
-        val body = response.body ?: throw SpotifyAuthException("token response too large")
-        val token = json.decodeFromString(SpotifyAccessToken.serializer(), body)
+        val token =
+            try {
+                json.decodeFromString(SpotifyAccessToken.serializer(), body)
+            } catch (error: SerializationException) {
+                // A page rather than a token: the session is gone, and this is not something to crash the app over.
+                throw SpotifySessionExpiredException("/api/token answered with something other than a token", error)
+            }
         if (token.isAnonymous) {
             throw SpotifySessionExpiredException("Spotify reports the session is anonymous. Sign in to Spotify and try again.")
         }
