@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.api.ScrobbleApiException
 import com.metrolist.shared.api.ScrobbleFailureDisposition
+import com.meld.discord.SpotifyDiscordPresence
 import com.meld.spotify.ui.spotifyPage
 import com.metrolist.shared.api.lastfm.LastFM
 import com.metrolist.shared.api.lastfm.LastFmLoginFailure
@@ -400,13 +401,15 @@ private fun buildIntegrationsRegistry(
                     val previewPlayback = discordPreviewPlayback.copy(positionMs = position)
                     DiscordPresenceCard(
                         activity =
-                            buildDiscordActivity(
-                                previewPlayback,
-                                settings,
-                                unknownArtist = presenceStrings.unknownArtist,
-                                unknownAlbum = presenceStrings.unknownAlbum,
-                                button1Default = presenceStrings.button1Default,
-                                button2Default = presenceStrings.button2Default,
+                            SpotifyDiscordPresence.style(
+                                buildDiscordActivity(
+                                    previewPlayback,
+                                    settings,
+                                    unknownArtist = presenceStrings.unknownArtist,
+                                    unknownAlbum = presenceStrings.unknownAlbum,
+                                    button1Default = presenceStrings.button1Default,
+                                    button2Default = presenceStrings.button2Default,
+                                ),
                             ),
                         playback = previewPlayback,
                         enabled = discordSettingsEnabled,
@@ -416,6 +419,15 @@ private fun buildIntegrationsRegistry(
                         onEditField = { target -> discordEditTarget = target },
                     )
                 }
+            }
+            switch(
+                id = "discordShowAsSpotify",
+                title = stringResource(Res.string.meld_discord_spotify_look),
+                checked = settings.discordShowAsSpotify,
+                description = stringResource(Res.string.meld_discord_spotify_look_description),
+            ) {
+                settings.discordShowAsSpotify = it
+                notifyDiscordChanged()
             }
             action(
                 id = "refreshPresence",

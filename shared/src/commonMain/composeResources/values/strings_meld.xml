@@ -9,6 +9,10 @@
     <!-- Translators: Credit shown above the upstream Metrolist team in the About screen. -->
     <string name="credits_based_on_metrolist">Meld is based on Metrolist, an open-source YouTube Music client.</string>
     <string name="meld_spotify_overview">Your Spotify library in Meld</string>
+    <!-- Translators: Setting that makes Discord show the playing song as its own Spotify card. -->
+    <string name="meld_discord_spotify_look">Show as Spotify</string>
+    <!-- Translators: Explains the Spotify look of the Discord presence, and that Meld still sends it. -->
+    <string name="meld_discord_spotify_look_description">Discord shows what Meld plays as its own Spotify card: the name Spotify, the Spotify cover, the song and the artist, and no buttons. The presence still leaves Meld's Discord session and stops when Meld disconnects.</string>
     <string name="meld_spotify_status_not_connected">Not connected</string>
     <string name="meld_spotify_status_expired">Session expired</string>
     <string name="meld_spotify_connect">Connect Spotify</string>

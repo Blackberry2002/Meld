@@ -770,6 +770,9 @@ class Settings(
     var keepScreenOnMode by preference(KeepScreenOnMode.NEVER)
     var enableDiscordIntegration by preference(false)
     var discordRpcShowArtistIcon by preference(true)
+
+    /** Meld: show the playing song in Discord as Discord's own Spotify card. */
+    var discordShowAsSpotify by preference(false)
     var discordAdvancedMode by preference(false)
     var discordActivityType by preference("2")
     var discordActivityName by preference("")

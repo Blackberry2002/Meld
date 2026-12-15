@@ -6,6 +6,10 @@
     <string name="credits_meld_developer">Meld 开发者</string>
     <string name="credits_based_on_metrolist">Meld 基于开源的 YouTube Music 客户端 Metrolist。</string>
     <string name="meld_spotify_overview">在 Meld 中使用您的 Spotify 媒体库</string>
+    <!-- Translators: Setting that makes Discord show the playing song as its own Spotify card. -->
+    <string name="meld_discord_spotify_look">显示为 Spotify</string>
+    <!-- Translators: Explains the Spotify look of the Discord presence, and that Meld still sends it. -->
+    <string name="meld_discord_spotify_look_description">Discord 会把 Meld 正在播放的内容显示为它自带的 Spotify 卡片：名称为 Spotify，显示 Spotify 封面、歌曲和艺人，没有按钮。该状态仍由 Meld 的 Discord 会话发送，并在 Meld 断开连接时停止。</string>
     <string name="meld_spotify_status_not_connected">未连接</string>
     <string name="meld_spotify_status_expired">会话已过期</string>
     <string name="meld_spotify_connect">连接 Spotify</string>

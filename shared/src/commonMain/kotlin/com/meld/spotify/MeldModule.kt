@@ -17,6 +17,7 @@ import com.meld.spotify.library.comparable
 import com.meld.spotify.library.SpotifyFromListening
 import androidx.compose.runtime.snapshotFlow
 import com.meld.db.MeldDatabase
+import com.meld.discord.SpotifyDiscordPresence
 import com.meld.db.SpotifyLikeDao
 import com.meld.db.SpotifyMatchDao
 import com.meld.db.buildMeldDatabase
@@ -128,22 +129,26 @@ fun meldModule(
         }
         single {
             val backup = get<ManualMatchBackup>()
-            SpotifyTrackResolver(
-                dao = get(),
-                search = { step ->
-                    GlobalYouTubeRepository.instance
-                        .searchFiltered(
-                            step.text,
-                            if (step.scope == SearchScope.SONGS) SearchFilter.SONG else SearchFilter.VIDEO,
-                            allowOfflineFallback = false,
-                        ).items
-                        .filterIsInstance<SongItem>()
-                },
-                songsById = { GlobalYouTubeRepository.instance.getSongsMetadata(it) },
-                scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
-                now = { Clock.System.now().toEpochMilliseconds() },
-                onManualChange = backup::changed,
-            )
+            val resolver =
+                SpotifyTrackResolver(
+                    dao = get(),
+                    search = { step ->
+                        GlobalYouTubeRepository.instance
+                            .searchFiltered(
+                                step.text,
+                                if (step.scope == SearchScope.SONGS) SearchFilter.SONG else SearchFilter.VIDEO,
+                                allowOfflineFallback = false,
+                            ).items
+                            .filterIsInstance<SongItem>()
+                    },
+                    songsById = { GlobalYouTubeRepository.instance.getSongsMetadata(it) },
+                    scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+                    now = { Clock.System.now().toEpochMilliseconds() },
+                    onManualChange = backup::changed,
+                )
+            // Discord's Spotify card carries the Spotify cover, which is found from the matched track.
+            SpotifyDiscordPresence.trackIdForYoutubeId = { youtubeId -> resolver.trackPlayedBy(youtubeId)?.id }
+            resolver
         }
         single<SpotifyLibrary> { SessionSpotifyLibrary(get()) }
         single {

@@ -3,6 +3,7 @@
 package com.metrolist.shared.discord
 
 import androidx.compose.runtime.snapshotFlow
+import com.meld.discord.SpotifyDiscordPresence
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.app_name
 import com.metrolist.shared.generated.resources.discord_browsing
@@ -437,6 +438,17 @@ object DiscordRpcManager {
             pendingActivity?.let { it.songId == songId && it.status == status && sameDiscordActivity(it.activity, activity) } == true
         pendingActivity = PendingActivity(activity, songId, isPlaying, status)
         presenceActive.value = true
+
+        // Meld: the Spotify cover of this song, fetched once, then the presence is sent again with it.
+        httpClient?.let { client ->
+            SpotifyDiscordPresence.warm(songId, client, scope) {
+                val latest = pendingActivity
+                if (latest != null && latest.songId == songId) {
+                    publishActivity(latest.activity, latest.songId, latest.isPlaying, latest.status)
+                }
+            }
+        }
+
         if (!ready) return false
 
         currentActivityHadImages = !activity.largeImage.isNullOrEmpty() || !activity.smallImage.isNullOrEmpty()
@@ -507,21 +519,25 @@ object DiscordRpcManager {
     ): Boolean {
         if (shuttingDown || pendingActivity == null) return false
         val sender = presenceSender ?: return false
+        // Meld: Discord's own Spotify card carries no application, no buttons and no link, and its own name.
+        // Not for the browsing card: Discord has no Spotify presence without a song in it.
+        val asSpotify = SpotifyDiscordPresence.isEnabled() && pendingActivity?.songId != null
+        val spotifyCover = if (asSpotify) SpotifyDiscordPresence.coverKey(pendingActivity?.songId) else null
         val payload =
             DiscordPresence.buildActivity(
-                name = activity.name ?: "",
-                type = activityTypeFromInt(activity.activityType),
-                applicationId = DISCORD_APP_ID,
-                url = url,
+                name = if (asSpotify) SpotifyDiscordPresence.ACTIVITY_NAME else (activity.name ?: ""),
+                type = if (asSpotify) ActivityType.Listening else activityTypeFromInt(activity.activityType),
+                applicationId = if (asSpotify) null else DISCORD_APP_ID,
+                url = if (asSpotify) null else url,
                 details = activity.details,
                 state = activity.state,
-                largeImage = largeImage,
+                largeImage = spotifyCover ?: largeImage,
                 largeText = activity.largeText,
-                smallImage = smallImage,
-                smallText = activity.smallText,
+                smallImage = if (asSpotify) null else smallImage,
+                smallText = if (asSpotify) null else activity.smallText,
                 startMs = activity.startTimestamp.takeIf { it > 0 },
                 endMs = activity.endTimestamp?.takeIf { it > 0 },
-                buttons = buttons,
+                buttons = if (asSpotify) emptyList() else buttons,
             )
         val pendingClear = pendingPresence?.activity == null && pendingPresence != null
         if (!pendingClear &&

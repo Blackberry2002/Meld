@@ -6,6 +6,10 @@
     <string name="credits_meld_developer">مطوّر Meld</string>
     <string name="credits_based_on_metrolist">Meld مبني على Metrolist، وهو عميل مفتوح المصدر لـ YouTube Music.</string>
     <string name="meld_spotify_overview">مكتبتك على Spotify داخل Meld</string>
+    <!-- Translators: Setting that makes Discord show the playing song as its own Spotify card. -->
+    <string name="meld_discord_spotify_look">العرض باسم Spotify</string>
+    <!-- Translators: Explains the Spotify look of the Discord presence, and that Meld still sends it. -->
+    <string name="meld_discord_spotify_look_description">يعرض Discord ما تشغله Meld كبطاقة Spotify الخاصة به: الاسم Spotify، وغلاف Spotify، والأغنية والفنان، وبلا أزرار. يُرسَل الحضور من جلسة Discord الخاصة بـ Meld ويتوقف عند فصل Meld.</string>
     <string name="meld_spotify_status_not_connected">غير متصل</string>
     <string name="meld_spotify_status_expired">انتهت الجلسة</string>
     <string name="meld_spotify_connect">ربط Spotify</string>

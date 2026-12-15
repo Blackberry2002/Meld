@@ -6,6 +6,10 @@
     <string name="credits_meld_developer">Meld के डेवलपर</string>
     <string name="credits_based_on_metrolist">Meld, Metrolist पर आधारित है, जो YouTube Music का एक ओपन-सोर्स क्लाइंट है।</string>
     <string name="meld_spotify_overview">Meld में आपकी Spotify लाइब्रेरी</string>
+    <!-- Translators: Setting that makes Discord show the playing song as its own Spotify card. -->
+    <string name="meld_discord_spotify_look">Spotify के रूप में दिखाएँ</string>
+    <!-- Translators: Explains the Spotify look of the Discord presence, and that Meld still sends it. -->
+    <string name="meld_discord_spotify_look_description">Discord, Meld में चल रहे गाने को अपने Spotify कार्ड की तरह दिखाता है: नाम Spotify, Spotify कवर, गाना और कलाकार, और कोई बटन नहीं। यह स्थिति फिर भी Meld के Discord सत्र से जाती है और Meld के डिस्कनेक्ट होने पर रुक जाती है।</string>
     <string name="meld_spotify_status_not_connected">कनेक्ट नहीं है</string>
     <string name="meld_spotify_status_expired">सेशन समाप्त हो गया</string>
     <string name="meld_spotify_connect">Spotify कनेक्ट करें</string>
