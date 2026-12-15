@@ -205,6 +205,10 @@ Yes, with any audio output. For Android Auto:
 2. In the three-dot menu open "Developer settings"
 3. Enable "Unknown sources"
 
+### Q: Can Discord show me as listening on Spotify while I use Meld?
+
+Yes, as an option. Connect Discord in **Integrations → Discord**, then turn on **Show as Spotify** on the same page: Discord shows what Meld plays as its own Spotify card, with the song, the artist and the Spotify cover, and without buttons. The update is still sent from Meld's own Discord session, so it is a look-alike rather than Spotify's connection: there is no "Listen Along", and a friend who opens the card sees the song, not a listening session with you.
+
 ### Q: Do I need Spotify Premium?
 
 No. Meld uses Spotify for your library, home and search, not for audio. Audio comes from YouTube Music. A free Spotify account works.
