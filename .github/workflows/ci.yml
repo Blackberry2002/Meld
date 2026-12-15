@@ -110,12 +110,3 @@ jobs:
           ./gradlew :androidApp:assembleDebug --no-daemon
           "-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8"
           -Pmetrolist.sourceRevision=
-
-      # Also lets a branch be tried on a device from here, without the signing secrets of a release.
-      - name: Upload the debug APK
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: meld-android-debug
-          path: androidApp/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
-          retention-days: 14

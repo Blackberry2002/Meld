@@ -1,0 +1,31 @@
+name: Meld device APK
+
+# Builds an installable debug APK for a branch, and leaves it on the run page as the meld-android-debug
+# artifact. Pushing to the branch below builds one; no signing secrets are needed, because a debug build
+# carries the Android debug certificate. Install it after removing an older Meld, whose release
+# certificate it cannot be signed over.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [arena/1957f686-meld]
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: Debug APK
+    uses: ./.github/workflows/reusable-android-build.yml
+    permissions:
+      contents: read
+    with:
+      run-verification: false
+      variant: debug
+      assemble: true
+      upload-artifact: true
+      artifact-name: meld-android-debug
+    secrets:
+      LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+      LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
+      SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
