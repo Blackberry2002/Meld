@@ -1,9 +1,9 @@
 name: Meld device APK
 
-# Builds an installable debug APK for a branch, and leaves it on the run page as the meld-android-debug
-# artifact. Pushing to the branch below builds one; no signing secrets are needed, because a debug build
-# carries the Android debug certificate. Install it after removing an older Meld, whose release
-# certificate it cannot be signed over.
+# Builds an installable debug APK for a branch and leaves it on the run page as the meld-android-debug
+# artifact. Only the APK is built: lint, ktlint and the unit tests are left to CI, so that a branch can
+# be tried on a phone without waiting for them. The failing lines of a broken build are repeated as
+# check annotations, which the run page shows next to the step.
 
 on:
   workflow_dispatch:
@@ -16,16 +16,56 @@ permissions:
 jobs:
   apk:
     name: Debug APK
-    uses: ./.github/workflows/reusable-android-build.yml
-    permissions:
-      contents: read
-    with:
-      run-verification: false
-      variant: debug
-      assemble: true
-      upload-artifact: true
-      artifact-name: meld-android-debug
-    secrets:
-      LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
-      LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
-      SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Check out the public submodules
+        shell: bash
+        run: git submodule update --init --recursive --depth 1 metroproto opusDecoder/src/main/jni/libopus
+
+      - name: Prepare CI Gradle
+        uses: ./.github/actions/prepare-ci-gradle
+        with:
+          cache-scope: ci-android-debug
+          persist-configuration-cache: 'false'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+        with:
+          packages: platform-tools
+
+      - name: Assemble the debug APK
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew :androidApp:assembleDebug --no-daemon --console=plain --max-workers="$(nproc)" \
+            "-Dorg.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
+            -Pmetrolist.sourceRevision= 2>&1 | tee build.log
+
+      # api.github.com serves these annotations, so a failure is readable without the log download.
+      - name: Report the failing lines
+        if: failure()
+        shell: bash
+        run: |
+          lines=$(grep -E "^e: |error:|^\* What went wrong|Execution failed for task|^> Task .*FAILED" build.log | head -n 8 || true)
+          if [[ -z "$lines" ]]; then
+            lines=$(tail -n 8 build.log || true)
+          fi
+          echo "$lines" >> "$GITHUB_STEP_SUMMARY"
+          while IFS= read -r line; do
+            [[ -n "$line" ]] && echo "::error::$line"
+          done <<< "$lines"
+          exit 1
+
+      - name: Upload the APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: meld-android-debug
+          path: androidApp/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
